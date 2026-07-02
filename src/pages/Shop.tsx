@@ -319,17 +319,16 @@ const Shop = () => {
 
           <div className="text-center mt-10">
             <Button asChild variant="outline" size="lg">
-              <a
-                href={SHOP_LINKS.youngG}
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                to={SHOP_LINKS.youngG}
                 onClick={() => trackShopClick("shop_bridge_young_g", SHOP_LINKS.youngG)}
               >
                 Browse the full Young-G Collection
-                <ExternalLink className="ml-2 h-4 w-4" />
-              </a>
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </Link>
             </Button>
           </div>
+
         </div>
       </section>
 
