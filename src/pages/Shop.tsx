@@ -19,9 +19,12 @@ const DESC =
 
 const SHOP_LINKS = {
   essence: shopifyUrl("/collections/essence-collection", "shop_bridge_essence"),
-  youngG: shopifyUrl("/collections/poised-young-gentlemen", "shop_bridge_young_g"),
+  // Young-G lives on this same Lovable page (#young-g-products) — linking to
+  // the myshopify collection caused a redirect loop, so we keep it same-origin.
+  youngG: "/shop/#young-g-products",
   bundles: shopifyUrl("/collections/bundles-subscribe-save", "shop_bridge_bundles"),
 };
+
 
 const setMeta = (selector: string, value: string) => {
   let el = document.head.querySelector<HTMLMetaElement>(selector);
