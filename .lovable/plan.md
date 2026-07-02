@@ -1,52 +1,64 @@
-## Problem
+## The actual problem (not what I've been chasing)
 
-The link
-`https://poised-growth-hub-rfqhl.myshopify.com/collections/poised-young-gentlemen?utm_...`
-causes an **infinite redirect loop** between the Shopify domain and the Lovable domain:
+Product links in the code are correct. `shopifyUrl("/products/<handle>", ...)` returns:
 
-```text
-myshopify.com/collections/poised-young-gentlemen
-      │  (Shopify domain forwarding → primary domain, path preserved)
-      ▼
-poisedgentlemen.com/collections/poised-young-gentlemen
-      │  RedirectGate sees path in SHOPIFY_BOUNCE_BACK
-      │  → window.location.replace back to myshopify
-      ▼
-myshopify.com/collections/poised-young-gentlemen   ── loop ──▶ ERR_TOO_MANY_REDIRECTS
+```
+https://poised-growth-hub-rfqhl.myshopify.com/products/<handle>?utm_...
 ```
 
-The two systems disagree about who owns this URL:
-- `src/lib/redirects.ts` → `SHOPIFY_BOUNCE_BACK` says "Shopify serves this, bounce back."
-- Shopify's domain settings say "myshopify forwards everything to poisedgentlemen.com."
+That URL is fine. What's breaking it is **outside our code**, in Shopify's domain settings:
 
-Whichever request arrives first, the other side flips it back.
+```text
+User clicks product link
+      ▼
+poised-growth-hub-rfqhl.myshopify.com/products/<handle>
+      │  ← Shopify Admin → Domains has "myshopify → poisedgentlemen.com"
+      │    forwarding turned ON, path preserved
+      ▼
+poisedgentlemen.com/products/<handle>
+      │  ← src/lib/redirects.ts PREFIX_REDIRECTS: "/products/" → "/shop/"
+      ▼
+poisedgentlemen.com/shop/     ← user never sees the Shopify product page
+```
 
-## Recommended fix — Option A (kill the bounce, host on Lovable)
+Every product link — Young-G cards, Essence cards, RelatedProducts, ScentQuiz — hits this same trap. That's why "the links aren't opening on the Shopify side." Shopify's own forwarding is yanking them back to Lovable, and our redirect map then sends them to /shop/.
 
-Keep all `/collections/*` behavior consistent: everything resolves on `poisedgentlemen.com`, nothing round-trips to the myshopify subdomain.
+**This cannot be fixed purely in code.** Whatever we do in the app, the myshopify forward runs before our code ever loads. There are exactly three real options.
 
-### Files to change
+## Option 1 — Turn off the myshopify → primary domain forward (recommended)
 
-1. **`src/lib/redirects.ts`**
-   - Remove `"/collections/poised-young-gentlemen"` from the `SHOPIFY_BOUNCE_BACK` set.
-   - Add `"/collections/poised-young-gentlemen": "/shop/#young-g-products"` to `REDIRECT_MAP`.
-   - (Optional consistency) Do the same for `/collections/bundles-subscribe-save` if we don't actually want that living on myshopify either — map it to a Lovable destination and drop it from the bounce set. Confirm with user before touching this one.
+In Shopify Admin → Settings → Domains → `poised-growth-hub-rfqhl.myshopify.com` → **disable "Redirect all traffic to this domain"** (or set primary domain but uncheck the redirect).
 
-2. **`src/lib/shopifyLinks.ts` / any component using `shop_bridge_young_g`**
-   - Audit callers of `shopifyUrl("/collections/poised-young-gentlemen", "shop_bridge_young_g")`. Replace with an internal link to `/shop/#young-g-products` (still fire the `shop_click` GA4 event with `placement: "shop_bridge_young_g"` so analytics continuity is preserved). UTMs are no longer needed since the destination is same-origin.
+Then in our code:
 
-3. **Verification**
-   - Re-run `scripts/audit-shopify-redirects.mjs`; `/collections/poised-young-gentlemen` should now resolve to `/shop/` (or `/shop/#young-g-products`) instead of looping.
-   - Playwright: visit the original link, assert final URL is `poisedgentlemen.com/shop/...` and no redirect-loop error.
+1. **`src/lib/redirects.ts`** — remove the `"/products/"` entry from `PREFIX_REDIRECTS`. Product URLs will no longer arrive on poisedgentlemen.com, so the redirect isn't needed. Keep `/collections/*` and `/pages/*` prefixes (those are legacy SEO paths and shouldn't render on Shopify).
+2. **No component changes needed.** Every existing `shopifyUrl("/products/...")` call now works: it opens the native Shopify product page and stays there.
+3. Re-run `scripts/audit-shopify-redirects.mjs` — the `/products/<handle>` INFO row should now land on the myshopify product page (currently it 302s away).
 
-## Alternative — Option B (keep collection on Shopify)
+Trade-off: the myshopify subdomain becomes user-visible on product pages. That's the whole point — the user explicitly wants product links on Shopify.
 
-Only pick this if the Young-G collection **must** render as a native Shopify collection page.
+**This requires the store owner to flip one setting in Shopify Admin. I can't do it from here.**
 
-- In Shopify Admin → Online Store → Domains, disable the automatic redirect from `poised-growth-hub-rfqhl.myshopify.com` → `poisedgentlemen.com` (or add a theme-level `redirects.csv` exception for `/collections/poised-young-gentlemen`).
-- Leave `SHOPIFY_BOUNCE_BACK` as-is.
-- Downside: this is the only page still served from the myshopify subdomain, breaking the "hide Shopify storefront" strategy captured in project memory.
+## Option 2 — Route product clicks straight into a Storefront-API checkout
 
-## Question before I implement
+Instead of linking to product pages at all, "Buy" buttons call `createCart({ lines: [{ merchandiseId: variantId, quantity: 1 }] })` via the Storefront API and `window.open(cart.checkoutUrl, "_blank")`. That URL lives on `shop.app` / `checkouts.shopify.com`, which is NOT affected by the domain forward.
 
-Which option do you want — **A (host Young-G on Lovable, kill the loop)** or **B (keep it on Shopify, disable the domain forward for this path)**? And should I apply the same treatment to `/collections/bundles-subscribe-save`?
+Files touched:
+- `src/lib/shopify.ts` — add `createCart` helper if not already present.
+- `src/pages/Shop.tsx`, `src/pages/Essence.tsx`, `src/components/RelatedProducts.tsx`, `src/components/ScentQuiz.tsx` — replace `<a href={shopifyUrl(...)}>` with an onClick that mints the cart, tracks the GA4 event, then opens checkout.
+
+Trade-off: users skip the product detail page entirely (no gallery, no description, no variant picker). Only appropriate for single-variant SKUs. And it changes purchase UX — worth confirming before I do it.
+
+## Option 3 — Dedicated unproxied subdomain for the storefront
+
+Add e.g. `shop.poisedgentlemen.com` in Shopify Admin, DO NOT set it to redirect, and change `SHOPIFY_BASE` in `src/lib/shopifyLinks.ts` to `https://shop.poisedgentlemen.com`. Product links then open on a same-brand subdomain and never touch either the myshopify forward or our /products/ prefix redirect.
+
+Trade-off: DNS/domain setup in Shopify Admin (still not something I can do from here), but the resulting UX is the cleanest.
+
+## Which do you want?
+
+- **Option 1** if you're okay with product pages showing `poised-growth-hub-rfqhl.myshopify.com` in the address bar (you flip one Shopify setting; I remove the `/products/` prefix redirect).
+- **Option 2** if you want everything to stay under poisedgentlemen.com and are okay with "Buy" going straight to checkout (I do all the code; no Shopify Admin change needed).
+- **Option 3** if you want a clean `shop.poisedgentlemen.com` (you add the subdomain in Shopify + DNS; I swap one constant).
+
+Tell me the option, and for Options 1 or 3 confirm when the Shopify Admin change is done so I can push code + re-run the audit.
