@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { normalizePath } from "@/lib/redirects";
+import { normalizePath, SHOPIFY_BOUNCE_BACK, SHOPIFY_DOMAIN } from "@/lib/redirects";
 import { trackThankYouView } from "@/lib/analytics";
 
 /**
@@ -13,6 +13,17 @@ export function RedirectGate() {
   const navigate = useNavigate();
 
   useEffect(() => {
+    // Group C: paths that must be served by Shopify, not Lovable. Bounce
+    // back to the myshopify domain so the native collection renders.
+    const noTrail =
+      location.pathname.toLowerCase().replace(/\/+$/, "") || "/";
+    if (SHOPIFY_BOUNCE_BACK.has(noTrail)) {
+      window.location.replace(
+        `${SHOPIFY_DOMAIN}${location.pathname}${location.search}${location.hash}`,
+      );
+      return;
+    }
+
     const { changed, path } = normalizePath(location.pathname);
     if (changed) {
       navigate(path + location.search + location.hash, { replace: true });
@@ -28,3 +39,4 @@ export function RedirectGate() {
 }
 
 export default RedirectGate;
+
