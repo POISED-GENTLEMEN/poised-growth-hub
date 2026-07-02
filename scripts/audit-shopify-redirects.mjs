@@ -135,15 +135,20 @@ const dir = mkdtempSync(join(tmpdir(), "shopify-audit-"));
 const pyPath = join(dir, "run.py");
 writeFileSync(pyPath, py);
 
+const OVERALL_TIMEOUT_MS = 5 * 60 * 1000; // 5min ceiling for the whole run
 const result = await new Promise((resolve, reject) => {
-  const proc = spawn("python3", [pyPath], { stdio: ["ignore", "pipe", "pipe"] });
-  let out = "", err = "";
+  const proc = spawn("python3", ["-u", pyPath], { stdio: ["ignore", "pipe", "inherit"] });
+  let out = "";
   proc.stdout.on("data", (d) => (out += d));
-  proc.stderr.on("data", (d) => (err += d));
+  const killer = setTimeout(() => {
+    proc.kill("SIGKILL");
+    reject(new Error(`overall timeout after ${OVERALL_TIMEOUT_MS / 1000}s`));
+  }, OVERALL_TIMEOUT_MS);
   proc.on("close", (code) => {
-    if (code !== 0) return reject(new Error(`playwright exited ${code}\n${err}`));
+    clearTimeout(killer);
+    if (code !== 0) return reject(new Error(`playwright exited ${code}`));
     try { resolve(JSON.parse(out.trim().split("\n").pop())); }
-    catch (e) { reject(new Error(`bad JSON from playwright:\n${out}\n---\n${err}`)); }
+    catch (e) { reject(new Error(`bad JSON from playwright:\n${out}`)); }
   });
 });
 
