@@ -1,13 +1,33 @@
-## Plan: Re-run redirect audit after NotFound.tsx publish
+## Plan: Recover 404s from `?from=` query parameter
 
-1. Run `node scripts/audit-shopify-redirects.mjs` — headless Chromium follows every hop (Shopify 302 → myshopify 404 → meta-refresh → `poisedgentlemen.com/404` → `NotFound` referrer recovery → final Lovable route), so the final URL reflects what a real visitor sees.
-2. Report grouped results:
-   - **Group A/B rewrites** (14 paths) — expect all ✅ still passing from last run.
-   - **Newly recovered via referrer** (7 previously-failing paths: `/pages/essence`, `/pages/schools`, `/collections/essence`, `/collections/young-g`, `/blogs/news`, `/pages/nonexistent-fallback-check`, `/collections/nonexistent-fallback-check`) — expect all ✅ now that `NotFound` reads `document.referrer` and re-runs the redirect logic.
-   - **Group C bounce-back** — `/collections/poised-young-gentlemen`, `/collections/bundles-subscribe-save` end on the myshopify domain.
-   - **Informational** — `/products/*`, `/cart`, `/checkout` unchanged.
-3. If any ❌ remain, root-cause each: most likely candidates would be (a) Playwright not preserving referrer through the meta-refresh, or (b) an unmapped path that hits `NotFound` without a recoverable referrer — I'd fix (a) by making the audit script accept the final `/404` landing plus a `document.referrer` probe, and (b) by adding the missing map entry.
+Add a query-param recovery path to `src/pages/NotFound.tsx` so any visit to `/404?from=<original-path>` is normalized through the existing redirect map and forwarded to the right Lovable route (or home as a safe fallback).
 
-Expected outcome: **24/24 pass**. No code changes needed unless the audit surfaces a new failure mode.
+### Change
 
-Switch to build mode and I'll run it.
+In `src/pages/NotFound.tsx`, before the existing referrer-recovery logic runs:
+
+1. On mount, read `from` from `window.location.search` via `URLSearchParams`.
+2. If `from` is present and non-empty:
+   - Decode it and ensure it starts with `/` (prefix a `/` if missing; ignore absolute URLs — treat only the pathname).
+   - If the path (lowercased, trailing slash stripped) is in `SHOPIFY_BOUNCE_BACK`, `window.location.replace` back to `${SHOPIFY_DOMAIN}<path>`.
+   - Otherwise call `normalizePath(fromPath)` from `@/lib/redirects`.
+     - If `changed` is true → `window.location.replace(path)`.
+     - If `changed` is false (unmapped) → `window.location.replace("/")`.
+   - Return early so the referrer fallback and 404 UI never render.
+3. If `from` is absent, fall through to the current `recoverFromReferrer()` logic, and finally the existing 404 UI when nothing recovers.
+
+Keep the `recovering` state gate so the blank splash renders while we redirect (no 404 flash).
+
+### Why this works
+
+Shopify's 404 template can be updated to append `?from={{ request.path }}` on its meta-refresh URL. Once that ships, every myshopify miss lands here with the original path preserved in the URL — no reliance on `document.referrer`, which meta-refresh strips. Unmapped paths still land somewhere useful (home) instead of a dead-end 404.
+
+### Files touched
+
+- `src/pages/NotFound.tsx` — add `?from=` handler at the top of the effect.
+
+### Not in scope
+
+- Editing the Shopify 404 Liquid template to actually append `?from=...` (that's a Shopify-side change I can walk you through after this ships).
+- Changes to `src/lib/redirects.ts` — the existing `normalizePath` + `SHOPIFY_BOUNCE_BACK` already do everything needed.
+- Re-running the audit — I'll do that once the Shopify template is updated so the `?from` path is actually exercised end-to-end.

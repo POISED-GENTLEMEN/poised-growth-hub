@@ -40,6 +40,35 @@ const NotFound = () => {
   const [recovering, setRecovering] = useState(true);
 
   useEffect(() => {
+    // 1. `?from=<path>` recovery — Shopify's 404 template appends the original
+    // path here since meta-refresh strips document.referrer. Normalize through
+    // the redirect map; unmapped paths fall back to home rather than 404.
+    const params = new URLSearchParams(window.location.search);
+    const fromRaw = params.get("from");
+    if (fromRaw && fromRaw.trim()) {
+      let fromPath: string;
+      try {
+        const decoded = decodeURIComponent(fromRaw.trim());
+        // If someone passed an absolute URL, use only its pathname.
+        if (/^https?:\/\//i.test(decoded)) {
+          try { fromPath = new URL(decoded).pathname; } catch { fromPath = "/"; }
+        } else {
+          fromPath = decoded.startsWith("/") ? decoded : `/${decoded}`;
+        }
+      } catch {
+        fromPath = "/";
+      }
+      const noTrail = fromPath.toLowerCase().replace(/\/+$/, "") || "/";
+      if (SHOPIFY_BOUNCE_BACK.has(noTrail)) {
+        window.location.replace(`${SHOPIFY_DOMAIN}${fromPath}`);
+        return;
+      }
+      const { changed, path } = normalizePath(fromPath);
+      window.location.replace(changed ? path : "/");
+      return;
+    }
+
+    // 2. Referrer-based recovery (works when meta-refresh preserved referrer).
     const target = recoverFromReferrer();
     if (target) {
       window.location.replace(target);
