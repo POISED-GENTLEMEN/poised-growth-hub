@@ -54,6 +54,7 @@ export const REDIRECT_MAP: Record<string, string> = {
   "/collections/essence-collection": "/essence/",
   "/collections/essence-collection-mens-cologne-balms": "/essence/",
   "/collections/young-g": "/shop/",
+  "/collections/poised-young-gentlemen": "/shop/#young-g-products",
 };
 
 // Paths that must be served by the Shopify storefront, not Lovable.
