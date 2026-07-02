@@ -33,13 +33,47 @@ export const REDIRECT_MAP: Record<string, string> = {
   "/checkout": "/shop/",
   "/thank-you": "/shop/",
   "/shop/essence-collection": "/shop/",
+
+  // Legacy Shopify /pages/* paths (myshopify domain forwards preserving path)
+  "/pages/codex": "/codex/",
+  "/pages/about": "/about/",
+  "/pages/contact": "/contact/",
+  "/pages/programs": "/programs/",
+  "/pages/moms-mentors": "/for-moms-mentors/",
+  "/pages/data-sharing-opt-out": "/legal/",
+  "/pages/essence": "/essence/",
+  "/pages/schools": "/schools/",
+
+  // Legacy Shopify /collections/* paths
+  "/collections/all": "/shop/",
+  "/collections/frontpage": "/shop/",
+  "/collections/essence": "/essence/",
+  "/collections/essence-collection": "/essence/",
+  "/collections/essence-collection-mens-cologne-balms": "/essence/",
+  "/collections/young-g": "/shop/",
 };
+
+// Paths that must be served by the Shopify storefront, not Lovable.
+// If a visitor lands on poisedgentlemen.com with one of these paths (because
+// the myshopify domain forwarded preserving the path), bounce them back to
+// the Shopify domain so the native collection renders.
+export const SHOPIFY_DOMAIN = "https://poised-growth-hub-rfqhl.myshopify.com";
+export const SHOPIFY_BOUNCE_BACK = new Set<string>([
+  "/collections/poised-young-gentlemen",
+  "/collections/bundles-subscribe-save",
+]);
 
 // Path prefixes that always redirect to a single canonical path, regardless of
 // what comes after the prefix (e.g. /products/<anything> → /shop/).
 const PREFIX_REDIRECTS: Array<{ prefix: string; target: string }> = [
   { prefix: "/products/", target: "/shop/" },
+  { prefix: "/blogs/", target: "/codex/" },
+  // Catch-alls for unmapped legacy Shopify paths — must come AFTER the
+  // explicit map above (explicit lookups already returned by then).
+  { prefix: "/pages/", target: "/" },
+  { prefix: "/collections/", target: "/shop/" },
 ];
+
 
 // Paths that should NEVER be normalized (assets, API-style routes).
 const PRESERVE_AS_IS = /\.[a-z0-9]{2,5}$/i;
