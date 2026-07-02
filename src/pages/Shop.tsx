@@ -83,18 +83,31 @@ const BridgeCard = ({
         size="lg"
         className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
       >
-        <a
-          href={href}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={() => trackShopClick(placement, href)}
-          data-ga-event="shop_click"
-          data-ga-label={placement}
-        >
-          {ctaLabel}
-          <ExternalLink className="ml-2 h-4 w-4" />
-        </a>
+        {href.startsWith("/") ? (
+          <Link
+            to={href}
+            onClick={() => trackShopClick(placement, href)}
+            data-ga-event="shop_click"
+            data-ga-label={placement}
+          >
+            {ctaLabel}
+            <ArrowRight className="ml-2 h-4 w-4" />
+          </Link>
+        ) : (
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => trackShopClick(placement, href)}
+            data-ga-event="shop_click"
+            data-ga-label={placement}
+          >
+            {ctaLabel}
+            <ExternalLink className="ml-2 h-4 w-4" />
+          </a>
+        )}
       </Button>
+
       {internalLink && (
         <Link
           to={internalLink.to}
