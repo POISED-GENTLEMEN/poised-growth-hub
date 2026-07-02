@@ -80,22 +80,30 @@ from playwright.async_api import async_playwright
 SHOP = ${JSON.stringify(`https://${SHOP}`)}
 CASES = json.loads(${JSON.stringify(JSON.stringify({ REDIRECTS, INFO }))})
 
+HARD_TIMEOUT_S = 30  # hard wall-clock ceiling per URL
+
+async def _visit_once(ctx, path):
+    page = await ctx.new_page()
+    try:
+        await page.goto(SHOP + path, wait_until="domcontentloaded", timeout=20000)
+        try:
+            await page.wait_for_load_state("load", timeout=6000)
+        except Exception:
+            pass
+        await page.wait_for_timeout(1500)
+        return {"final": page.url, "title": await page.title(), "error": None}
+    finally:
+        await page.close()
+
 async def visit(ctx, path, retries=1):
     last_err = None
     for attempt in range(retries + 1):
-        page = await ctx.new_page()
         try:
-            await page.goto(SHOP + path, wait_until="domcontentloaded", timeout=20000)
-            try:
-                await page.wait_for_load_state("load", timeout=6000)
-            except Exception:
-                pass
-            await page.wait_for_timeout(1500)
-            return {"final": page.url, "title": await page.title(), "error": None}
+            return await asyncio.wait_for(_visit_once(ctx, path), timeout=HARD_TIMEOUT_S)
+        except asyncio.TimeoutError:
+            last_err = f"hard-timeout after {HARD_TIMEOUT_S}s"
         except Exception as e:
             last_err = str(e).splitlines()[0]
-        finally:
-            await page.close()
     return {"final": None, "title": "", "error": last_err}
 
 async def main():
@@ -103,14 +111,20 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(headless=True)
         ctx = await b.new_context(viewport={"width": 1280, "height": 1800})
+        total = len(CASES["REDIRECTS"]) + len(CASES["INFO"])
+        i = 0
         for c in CASES["REDIRECTS"]:
+            i += 1
+            print(f"[{i}/{total}] {c['path']} ...", file=sys.stderr, flush=True)
             r = await visit(ctx, c["path"])
             results["redirects"].append({**c, **r})
-            print("PROGRESS " + json.dumps({"path": c["path"], "final": r["final"], "err": r["error"]}), file=sys.stderr, flush=True)
+            print(f"    → {r['final'] or ('ERR: ' + str(r['error']))}", file=sys.stderr, flush=True)
         for c in CASES["INFO"]:
+            i += 1
+            print(f"[{i}/{total}] {c['path']} ...", file=sys.stderr, flush=True)
             r = await visit(ctx, c["path"])
             results["info"].append({**c, **r})
-            print("PROGRESS " + json.dumps({"path": c["path"], "final": r["final"], "err": r["error"]}), file=sys.stderr, flush=True)
+            print(f"    → {r['final'] or ('ERR: ' + str(r['error']))}", file=sys.stderr, flush=True)
         await b.close()
     print(json.dumps(results))
 
