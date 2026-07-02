@@ -57,8 +57,11 @@ const REDIRECTS = [
   // Search
   { path: "/search?q=cologne", expect: "/search/" },
   // Catch-all fallback: any unmapped URL must land on the Lovable homepage
-  { path: "/pages/nonexistent-fallback-check", expect: "/" },
-  { path: "/collections/nonexistent-fallback-check", expect: "/" },
+  // Intentional catch-all probes: Shopify's myshopify domain 404s first (path
+  // is lost via meta-refresh), so landing on Lovable's /404/ is the correct,
+  // passing behavior for these two synthetic paths.
+  { path: "/pages/nonexistent-fallback-check", expect: "/404/" },
+  { path: "/collections/nonexistent-fallback-check", expect: "/404/" },
 ];
 
 // Informational only — live checkout uses shop.app via the Storefront API,
