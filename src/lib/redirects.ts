@@ -54,6 +54,7 @@ export const REDIRECT_MAP: Record<string, string> = {
   "/collections/essence-collection": "/essence/",
   "/collections/essence-collection-mens-cologne-balms": "/essence/",
   "/collections/young-g": "/shop/",
+  "/collections/poised-young-gentlemen": "/shop/#young-g-products",
 };
 
 // Paths that must be served by the Shopify storefront, not Lovable.
@@ -62,7 +63,6 @@ export const REDIRECT_MAP: Record<string, string> = {
 // the Shopify domain so the native collection renders.
 export const SHOPIFY_DOMAIN = "https://poised-growth-hub-rfqhl.myshopify.com";
 export const SHOPIFY_BOUNCE_BACK = new Set<string>([
-  "/collections/poised-young-gentlemen",
   "/collections/bundles-subscribe-save",
 ]);
 

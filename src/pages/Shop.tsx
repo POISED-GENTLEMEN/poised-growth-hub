@@ -19,9 +19,12 @@ const DESC =
 
 const SHOP_LINKS = {
   essence: shopifyUrl("/collections/essence-collection", "shop_bridge_essence"),
-  youngG: shopifyUrl("/collections/poised-young-gentlemen", "shop_bridge_young_g"),
+  // Young-G lives on this same Lovable page (#young-g-products) — linking to
+  // the myshopify collection caused a redirect loop, so we keep it same-origin.
+  youngG: "/shop/#young-g-products",
   bundles: shopifyUrl("/collections/bundles-subscribe-save", "shop_bridge_bundles"),
 };
+
 
 const setMeta = (selector: string, value: string) => {
   let el = document.head.querySelector<HTMLMetaElement>(selector);
@@ -80,18 +83,31 @@ const BridgeCard = ({
         size="lg"
         className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
       >
-        <a
-          href={href}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={() => trackShopClick(placement, href)}
-          data-ga-event="shop_click"
-          data-ga-label={placement}
-        >
-          {ctaLabel}
-          <ExternalLink className="ml-2 h-4 w-4" />
-        </a>
+        {href.startsWith("/") ? (
+          <Link
+            to={href}
+            onClick={() => trackShopClick(placement, href)}
+            data-ga-event="shop_click"
+            data-ga-label={placement}
+          >
+            {ctaLabel}
+            <ArrowRight className="ml-2 h-4 w-4" />
+          </Link>
+        ) : (
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => trackShopClick(placement, href)}
+            data-ga-event="shop_click"
+            data-ga-label={placement}
+          >
+            {ctaLabel}
+            <ExternalLink className="ml-2 h-4 w-4" />
+          </a>
+        )}
       </Button>
+
       {internalLink && (
         <Link
           to={internalLink.to}
@@ -303,17 +319,16 @@ const Shop = () => {
 
           <div className="text-center mt-10">
             <Button asChild variant="outline" size="lg">
-              <a
-                href={SHOP_LINKS.youngG}
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                to={SHOP_LINKS.youngG}
                 onClick={() => trackShopClick("shop_bridge_young_g", SHOP_LINKS.youngG)}
               >
                 Browse the full Young-G Collection
-                <ExternalLink className="ml-2 h-4 w-4" />
-              </a>
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </Link>
             </Button>
           </div>
+
         </div>
       </section>
 
@@ -383,16 +398,15 @@ const Shop = () => {
               </a>
             </Button>
             <Button asChild size="lg" variant="outline" className="border-primary-foreground text-primary-foreground hover:bg-primary-foreground hover:text-primary">
-              <a
-                href={SHOP_LINKS.youngG}
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                to={SHOP_LINKS.youngG}
                 onClick={() => trackShopClick("shop_bridge_young_g", SHOP_LINKS.youngG)}
               >
                 Young-G Collection
                 <ArrowRight className="ml-2 h-4 w-4" />
-              </a>
+              </Link>
             </Button>
+
           </div>
         </div>
       </section>

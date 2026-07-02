@@ -72,8 +72,8 @@ const INFO = [
   { path: "/cart", kind: "cart" },
   { path: "/checkout", kind: "checkout" },
   // Landing destinations linked from /shop/ — MUST stay on Shopify (no Lovable equivalent).
-  { path: "/collections/poised-young-gentlemen", kind: "collection-landing", mustStayOnShopify: true },
   { path: "/collections/bundles-subscribe-save", kind: "collection-landing", mustStayOnShopify: true },
+
 ];
 
 const py = `
