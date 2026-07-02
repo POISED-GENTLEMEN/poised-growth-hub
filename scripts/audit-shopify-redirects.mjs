@@ -34,16 +34,31 @@ const LOVABLE = "https://poisedgentlemen.com";
 
 const REDIRECTS = [
   { path: "/", expect: "/" },
+  // /pages/* (from live sitemap audit)
   { path: "/pages/codex", expect: "/codex/" },
-  { path: "/pages/essence", expect: "/essence/" },
-  { path: "/pages/schools", expect: "/schools/" },
   { path: "/pages/about", expect: "/about/" },
   { path: "/pages/contact", expect: "/contact/" },
+  { path: "/pages/programs", expect: "/programs/" },
+  { path: "/pages/moms-mentors", expect: "/for-moms-mentors/" },
+  { path: "/pages/data-sharing-opt-out", expect: "/legal/" },
+  // Legacy /pages/* handles kept in map for backwards compat
+  { path: "/pages/essence", expect: "/essence/" },
+  { path: "/pages/schools", expect: "/schools/" },
+  // /collections/*
   { path: "/collections/all", expect: "/shop/" },
+  { path: "/collections/frontpage", expect: "/shop/" },
   { path: "/collections/essence", expect: "/essence/" },
+  { path: "/collections/essence-collection", expect: "/essence/" },
+  { path: "/collections/essence-collection-mens-cologne-balms", expect: "/essence/" },
   { path: "/collections/young-g", expect: "/shop/" },
+  // /blogs/* → /codex/ (prefix rule; representative slug + index)
   { path: "/blogs/news", expect: "/codex/" },
+  { path: "/blogs/the-journey-to-poise", expect: "/codex/" },
+  // Search
   { path: "/search?q=cologne", expect: "/search/" },
+  // Catch-all fallback: any unmapped URL must land on the Lovable homepage
+  { path: "/pages/nonexistent-fallback-check", expect: "/" },
+  { path: "/collections/nonexistent-fallback-check", expect: "/" },
 ];
 
 // Informational only — live checkout uses shop.app via the Storefront API,
@@ -53,6 +68,9 @@ const INFO = [
   { path: "/products/blue-harmony-inspired-by-bleu-de-chanel", kind: "product" },
   { path: "/cart", kind: "cart" },
   { path: "/checkout", kind: "checkout" },
+  // Landing destinations linked from /shop/ — MUST stay on Shopify (no Lovable equivalent).
+  { path: "/collections/poised-young-gentlemen", kind: "collection-landing", mustStayOnShopify: true },
+  { path: "/collections/bundles-subscribe-save", kind: "collection-landing", mustStayOnShopify: true },
 ];
 
 const py = `
