@@ -63,7 +63,6 @@ export const REDIRECT_MAP: Record<string, string> = {
 // the Shopify domain so the native collection renders.
 export const SHOPIFY_DOMAIN = "https://poised-growth-hub-rfqhl.myshopify.com";
 export const SHOPIFY_BOUNCE_BACK = new Set<string>([
-  "/collections/poised-young-gentlemen",
   "/collections/bundles-subscribe-save",
 ]);
 
