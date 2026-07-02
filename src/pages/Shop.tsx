@@ -398,16 +398,15 @@ const Shop = () => {
               </a>
             </Button>
             <Button asChild size="lg" variant="outline" className="border-primary-foreground text-primary-foreground hover:bg-primary-foreground hover:text-primary">
-              <a
-                href={SHOP_LINKS.youngG}
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                to={SHOP_LINKS.youngG}
                 onClick={() => trackShopClick("shop_bridge_young_g", SHOP_LINKS.youngG)}
               >
                 Young-G Collection
                 <ArrowRight className="ml-2 h-4 w-4" />
-              </a>
+              </Link>
             </Button>
+
           </div>
         </div>
       </section>
