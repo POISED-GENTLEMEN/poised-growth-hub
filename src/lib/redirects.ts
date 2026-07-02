@@ -44,6 +44,9 @@ export const REDIRECT_MAP: Record<string, string> = {
   "/pages/essence": "/essence/",
   "/pages/schools": "/schools/",
 
+  // Legacy Shopify /blogs/* paths (also covered by /blogs/ prefix rule)
+  "/blogs/news": "/codex/",
+
   // Legacy Shopify /collections/* paths
   "/collections/all": "/shop/",
   "/collections/frontpage": "/shop/",
