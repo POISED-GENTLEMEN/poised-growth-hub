@@ -85,12 +85,12 @@ async def visit(ctx, path, retries=1):
     for attempt in range(retries + 1):
         page = await ctx.new_page()
         try:
-            await page.goto(SHOP + path, wait_until="load", timeout=25000)
+            await page.goto(SHOP + path, wait_until="domcontentloaded", timeout=20000)
             try:
-                await page.wait_for_load_state("networkidle", timeout=8000)
+                await page.wait_for_load_state("load", timeout=6000)
             except Exception:
                 pass
-            await page.wait_for_timeout(1200)
+            await page.wait_for_timeout(1500)
             return {"final": page.url, "title": await page.title(), "error": None}
         except Exception as e:
             last_err = str(e).splitlines()[0]
@@ -106,9 +106,11 @@ async def main():
         for c in CASES["REDIRECTS"]:
             r = await visit(ctx, c["path"])
             results["redirects"].append({**c, **r})
+            print("PROGRESS " + json.dumps({"path": c["path"], "final": r["final"], "err": r["error"]}), file=sys.stderr, flush=True)
         for c in CASES["INFO"]:
             r = await visit(ctx, c["path"])
             results["info"].append({**c, **r})
+            print("PROGRESS " + json.dumps({"path": c["path"], "final": r["final"], "err": r["error"]}), file=sys.stderr, flush=True)
         await b.close()
     print(json.dumps(results))
 
