@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { ExternalLink, ShieldCheck, BadgeCheck, Truck, Lock, ArrowRight, Compass } from "lucide-react";
+import { ExternalLink, ShieldCheck, BadgeCheck, Truck, Lock, ArrowRight, Compass, Loader2 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { useCanonical } from "@/hooks/useCanonical";
@@ -10,6 +10,7 @@ import { ScentQuiz } from "@/components/ScentQuiz";
 import {
   shopifyUrl,
   trackShopClick,
+  openShopifyBuyByHandle,
   type ShopPlacement,
 } from "@/lib/shopifyLinks";
 
