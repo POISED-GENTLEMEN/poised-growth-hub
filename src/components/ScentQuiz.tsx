@@ -431,27 +431,12 @@ export const ScentQuiz = ({ open, onOpenChange }: ScentQuizProps) => {
                   <p className="text-sm text-muted-foreground mb-4 leading-relaxed">
                     {getWhyText(product)}
                   </p>
-                  {(() => {
-                    const url = shopifyUrl(`/products/${product.slug}`, "scent_quiz_result");
-                    return (
-                      <Button
-                        asChild
-                        className="w-full bg-gold text-gold-foreground hover:bg-gold/90"
-                      >
-                        <a
-                          href={url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={() => {
-                            trackShopClick("scent_quiz_result", url);
-                          }}
-                        >
-                          Shop on Shopify
-                          <ExternalLink className="w-4 h-4 ml-2" />
-                        </a>
-                      </Button>
-                    );
-                  })()}
+                  <BuyProductButton
+                    handle={product.slug}
+                    placement="scent_quiz_result"
+                    label="Shop on Shopify"
+                    className="w-full bg-gold text-gold-foreground hover:bg-gold/90"
+                  />
                 </div>
               ))}
             </div>
