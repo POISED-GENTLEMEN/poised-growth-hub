@@ -7,6 +7,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { useCanonical } from "@/hooks/useCanonical";
 import { ScentQuiz } from "@/components/ScentQuiz";
+import { BuyProductButton } from "@/components/BuyProductButton";
 import {
   shopifyUrl,
   trackShopClick,
