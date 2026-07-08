@@ -1,9 +1,8 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ExternalLink } from "lucide-react";
 import { essenceProducts, EssenceProduct } from "@/data/essenceProducts";
-import { openShopifyBuyByHandle, trackShopClick } from "@/lib/shopifyLinks";
+import { openShopifyBuyByHandle } from "@/lib/shopifyLinks";
 import { BuyProductButton } from "@/components/BuyProductButton";
 
 // Map article slugs to related product slugs (must match @/data/essenceProducts).
