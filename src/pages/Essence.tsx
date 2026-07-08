@@ -9,6 +9,7 @@ import RelatedLinks from "@/components/RelatedLinks";
 import { useCanonical } from "@/hooks/useCanonical";
 import { ScentQuiz } from "@/components/ScentQuiz";
 import { shopifyUrl, trackShopClick } from "@/lib/shopifyLinks";
+import { BuyProductButton } from "@/components/BuyProductButton";
 
 const ESSENCE_SHOPIFY_URL = shopifyUrl(
   "/collections/essence-collection",
