@@ -2,6 +2,7 @@
 // Swap SHOPIFY_BASE to a custom domain post-launch in one place.
 
 import { trackEvent } from "@/lib/analytics";
+import { createShopifyCheckout, storefrontApiRequest } from "@/lib/shopify";
 
 export const SHOPIFY_BASE =
   "https://poised-growth-hub-rfqhl.myshopify.com";
