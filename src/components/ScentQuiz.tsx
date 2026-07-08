@@ -6,6 +6,7 @@ import { ChevronLeft, Compass, ArrowRight, ExternalLink } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { essenceProducts, EssenceProduct } from "@/data/essenceProducts";
 import { shopifyUrl, trackShopClick } from "@/lib/shopifyLinks";
+import { BuyProductButton } from "@/components/BuyProductButton";
 
 interface QuizQuestion {
   id: string;
