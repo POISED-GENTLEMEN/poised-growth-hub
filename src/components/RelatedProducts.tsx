@@ -1,9 +1,9 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ExternalLink } from "lucide-react";
 import { essenceProducts, EssenceProduct } from "@/data/essenceProducts";
-import { shopifyUrl, trackShopClick } from "@/lib/shopifyLinks";
+import { openShopifyBuyByHandle } from "@/lib/shopifyLinks";
+import { BuyProductButton } from "@/components/BuyProductButton";
 
 // Map article slugs to related product slugs (must match @/data/essenceProducts).
 const articleProductMap: Record<string, string[]> = {
@@ -79,18 +79,19 @@ export const RelatedProducts = ({ articleSlug }: RelatedProductsProps) => {
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
         {relatedProducts.map((product) => {
-          const url = shopifyUrl(`/products/${product.slug}`, "codex_related_product");
+          const handleBuy = () => {
+            void openShopifyBuyByHandle(product.slug, "codex_related_product");
+          };
           return (
             <div
               key={product.id}
               className="bg-background border border-border rounded-lg overflow-hidden transition-all duration-300 hover:border-[#C1A36C] hover:shadow-lg group"
             >
-              <a
-                href={url}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => trackShopClick("codex_related_product", url)}
-                className="block"
+              <button
+                type="button"
+                onClick={handleBuy}
+                className="block w-full text-left"
+                aria-label={`Shop ${product.name} on Shopify`}
               >
                 <div
                   className="aspect-square flex items-center justify-center"
@@ -101,7 +102,7 @@ export const RelatedProducts = ({ articleSlug }: RelatedProductsProps) => {
                     {product.name}
                   </span>
                 </div>
-              </a>
+              </button>
 
               <div className="p-4">
                 <div className="flex gap-2 mb-2">
@@ -113,16 +114,15 @@ export const RelatedProducts = ({ articleSlug }: RelatedProductsProps) => {
                   </Badge>
                 </div>
 
-                <a
-                  href={url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => trackShopClick("codex_related_product", url)}
+                <button
+                  type="button"
+                  onClick={handleBuy}
+                  className="text-left"
                 >
                   <h3 className="font-heading font-bold text-primary mb-1 hover:text-[#C1A36C] transition-colors">
                     {product.name}
                   </h3>
-                </a>
+                </button>
 
                 <p className="text-sm text-muted-foreground mb-3 line-clamp-2">
                   {product.oneLiner}
@@ -130,21 +130,12 @@ export const RelatedProducts = ({ articleSlug }: RelatedProductsProps) => {
 
                 <div className="flex items-center justify-between">
                   <span className="text-lg font-bold text-primary">${product.price4oz}</span>
-                  <Button
-                    asChild
-                    size="sm"
+                  <BuyProductButton
+                    handle={product.slug}
+                    placement="codex_related_product"
+                    label="Shop"
                     className="bg-[#C1A36C] text-primary hover:bg-[#C1A36C]/90"
-                  >
-                    <a
-                      href={url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => trackShopClick("codex_related_product", url)}
-                    >
-                      Shop
-                      <ExternalLink className="w-4 h-4 ml-1" />
-                    </a>
-                  </Button>
+                  />
                 </div>
               </div>
             </div>

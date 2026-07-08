@@ -7,9 +7,11 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { useCanonical } from "@/hooks/useCanonical";
 import { ScentQuiz } from "@/components/ScentQuiz";
+import { BuyProductButton } from "@/components/BuyProductButton";
 import {
   shopifyUrl,
   trackShopClick,
+  openShopifyBuyByHandle,
   type ShopPlacement,
 } from "@/lib/shopifyLinks";
 
@@ -283,7 +285,6 @@ const Shop = () => {
               { name: "Legacy Drive", family: "Youth Cologne Balm", notes: "Clean ambition — bright, focused, forward.", color: "#CFB040", handle: "legacy-drive" },
               { name: "Common Ground", family: "Unisex Youth Cologne Balm", notes: "Shared freshness — light, easy, every day.", color: "#7ED957", handle: "common-ground" },
             ].map((p) => {
-              const productUrl = shopifyUrl(`/products/${p.handle}`, "young_g_product_card");
               return (
                 <Card key={p.handle} className="overflow-hidden hover:shadow-lg transition-shadow flex flex-col">
                   <div className="h-2" style={{ backgroundColor: p.color }} aria-hidden />
@@ -295,22 +296,12 @@ const Shop = () => {
                     <p className="text-sm text-muted-foreground leading-relaxed mb-5 flex-1">
                       {p.notes}
                     </p>
-                    <Button
-                      asChild
-                      size="sm"
+                    <BuyProductButton
+                      handle={p.handle}
+                      placement="young_g_product_card"
+                      label={`Shop ${p.name}`}
                       className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/90"
-                    >
-                      <a
-                        href={productUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={() => trackShopClick("young_g_product_card", productUrl)}
-                        aria-label={`Shop ${p.name} on Shopify`}
-                      >
-                        Shop {p.name}
-                        <ExternalLink className="ml-2 h-4 w-4" />
-                      </a>
-                    </Button>
+                    />
                   </div>
                 </Card>
               );

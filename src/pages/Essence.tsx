@@ -9,6 +9,7 @@ import RelatedLinks from "@/components/RelatedLinks";
 import { useCanonical } from "@/hooks/useCanonical";
 import { ScentQuiz } from "@/components/ScentQuiz";
 import { shopifyUrl, trackShopClick } from "@/lib/shopifyLinks";
+import { BuyProductButton } from "@/components/BuyProductButton";
 
 const ESSENCE_SHOPIFY_URL = shopifyUrl(
   "/collections/essence-collection",
@@ -118,7 +119,6 @@ const Essence = () => {
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {scents.map((s) => {
-              const productUrl = shopifyUrl(`/products/${s.handle}`, "essence_product_card");
               return (
                 <Card key={s.name} className="overflow-hidden hover:shadow-lg transition-shadow flex flex-col">
                   <div
@@ -136,22 +136,12 @@ const Essence = () => {
                     <p className="text-sm text-muted-foreground leading-relaxed mb-5 flex-1">
                       {s.notes}
                     </p>
-                    <Button
-                      asChild
-                      size="sm"
+                    <BuyProductButton
+                      handle={s.handle}
+                      placement="essence_product_card"
+                      label={`Shop ${s.name}`}
                       className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/90"
-                    >
-                      <a
-                        href={productUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={() => trackShopClick("essence_product_card", productUrl)}
-                        aria-label={`Shop ${s.name} on Shopify`}
-                      >
-                        Shop {s.name}
-                        <ExternalLink className="ml-2 h-4 w-4" />
-                      </a>
-                    </Button>
+                    />
                   </div>
                 </Card>
               );
