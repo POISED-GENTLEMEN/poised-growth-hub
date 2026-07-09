@@ -36,41 +36,9 @@ export function RedirectGate() {
       return;
     }
 
-    // 2. Fallback: consult ?from=<path> against REDIRECT_MAP before React
-    //    Router falls through to <NotFound />. This catches Shopify-forwarded
-    //    URLs where the original path is preserved as a query param.
-    const params = new URLSearchParams(location.search);
-    const fromRaw = params.get("from");
-    if (fromRaw && fromRaw.trim()) {
-      let fromPath: string;
-      try {
-        const decoded = decodeURIComponent(fromRaw.trim());
-        if (/^https?:\/\//i.test(decoded)) {
-          try { fromPath = new URL(decoded).pathname; } catch { fromPath = ""; }
-        } else {
-          fromPath = decoded.startsWith("/") ? decoded : `/${decoded}`;
-        }
-      } catch {
-        fromPath = "";
-      }
-      if (fromPath) {
-        const fromNoTrail =
-          fromPath.toLowerCase().replace(/\/+$/, "") || "/";
-        if (SHOPIFY_BOUNCE_BACK.has(fromNoTrail)) {
-          window.location.replace(`${SHOPIFY_DOMAIN}${fromPath}`);
-          return;
-        }
-        if (REDIRECT_MAP[fromNoTrail]) {
-          navigate(REDIRECT_MAP[fromNoTrail], { replace: true });
-          return;
-        }
-        const fromNorm = normalizePath(fromPath);
-        if (fromNorm.changed && fromNorm.path !== location.pathname) {
-          navigate(fromNorm.path, { replace: true });
-          return;
-        }
-      }
-    }
+    // Note: `?from=<path>` recovery for Shopify-forwarded 404s is handled in
+    // <NotFound /> only. Applying it here would hijack canonical routes whose
+    // inbound links use `?from=` as a marketing/analytics tracking param.
 
     // GA4: thank_you_view on any thank-you route.
     if (/(^|\/)thank-you\/?$/.test(location.pathname)) {
