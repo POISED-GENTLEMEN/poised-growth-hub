@@ -402,6 +402,13 @@ const Shop = () => {
         </div>
       </section>
 
+      <div className="text-center py-4 text-xs text-muted-foreground">
+        Having trouble with a product link?{" "}
+        <Link to="/debug/export" className="underline hover:text-foreground">
+          Export diagnostics
+        </Link>
+      </div>
+
       <ScentQuiz open={quizOpen} onOpenChange={handleQuizOpenChange} />
 
       <Footer />
