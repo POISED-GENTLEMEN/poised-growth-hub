@@ -29,6 +29,7 @@ import Essence from "./pages/Essence";
 import Unsubscribe from "./pages/Unsubscribe";
 import NotFound from "./pages/NotFound";
 import LegalPage from "./pages/LegalPage.jsx";
+import DebugExport from "./pages/DebugExport";
 
 const queryClient = new QueryClient();
 
@@ -86,6 +87,8 @@ const App = () => {
           <Route path="/pyg/" element={<PYG />} />
           <Route path="/playbook" element={<Playbook />} />
           <Route path="/playbook/" element={<Playbook />} />
+          <Route path="/debug/export" element={<DebugExport />} />
+          <Route path="/debug/export/" element={<DebugExport />} />
           {/* /request-proposal is handled by RedirectGate → /schools/#proposal-form */}
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
