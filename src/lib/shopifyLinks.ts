@@ -136,6 +136,7 @@ export async function openShopifyBuyByHandle(
 
   const fallback = shopifyUrl(`/products/${handle}`, placement);
   trackShopClick(placement, fallback);
+  logEvent("shopify", "shopifyLinks.openShopifyBuyByHandle", "click", { handle, placement, fallback });
 
   const navigate = (url: string) => {
     if (tab && !tab.closed) {
@@ -153,9 +154,11 @@ export async function openShopifyBuyByHandle(
     const variantId = await resolveVariantIdByHandle(handle);
     if (!variantId) throw new Error("no variant");
     const checkoutUrl = await createShopifyCheckout([{ variantId, quantity: 1 }]);
+    logEvent("shopify", "shopifyLinks.openShopifyBuyByHandle", "checkout minted", { handle, variantId, checkoutUrl });
     navigate(checkoutUrl);
   } catch (err) {
     console.error("[shopifyLinks] openShopifyBuyByHandle failed:", handle, err);
+    logEvent("error", "shopifyLinks.openShopifyBuyByHandle", "fell back to product URL", { handle, placement, fallback, error: err });
     // Fall back to the plain product URL. Best-effort — this path hits the
     // myshopify forward, but at least the user goes somewhere real.
     navigate(fallback);

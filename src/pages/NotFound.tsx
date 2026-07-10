@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useCanonical } from "@/hooks/useCanonical";
 import { useNoindex } from "@/hooks/useNoindex";
 import { normalizePath, SHOPIFY_BOUNCE_BACK, SHOPIFY_DOMAIN } from "@/lib/redirects";
+import { logEvent } from "@/lib/diagnostics";
 
 // Shopify's 404 template on poised-growth-hub-rfqhl.myshopify.com contains a
 // hardcoded <meta http-equiv="refresh" content="0;url=https://poisedgentlemen.com/404">.
@@ -60,22 +61,28 @@ const NotFound = () => {
       }
       const noTrail = fromPath.toLowerCase().replace(/\/+$/, "") || "/";
       if (SHOPIFY_BOUNCE_BACK.has(noTrail)) {
-        window.location.replace(`${SHOPIFY_DOMAIN}${fromPath}`);
+        const target = `${SHOPIFY_DOMAIN}${fromPath}`;
+        logEvent("redirect", "NotFound", "from= bounce to shopify", { fromRaw, fromPath, target });
+        window.location.replace(target);
         return;
       }
       const { changed, path } = normalizePath(fromPath);
-      window.location.replace(changed ? path : "/");
+      const target = changed ? path : "/";
+      logEvent("redirect", "NotFound", "from= recovery", { fromRaw, fromPath, target });
+      window.location.replace(target);
       return;
     }
 
     // 2. Referrer-based recovery (works when meta-refresh preserved referrer).
     const target = recoverFromReferrer();
     if (target) {
+      logEvent("redirect", "NotFound", "referrer recovery", { pathname: location.pathname, target });
       window.location.replace(target);
       return;
     }
     setRecovering(false);
     console.error("404 Error: User attempted to access non-existent route:", location.pathname);
+    logEvent("error", "NotFound", "unrecovered 404", { pathname: location.pathname });
   }, [location.pathname]);
 
   if (recovering) {
