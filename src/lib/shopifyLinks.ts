@@ -3,6 +3,7 @@
 
 import { trackEvent } from "@/lib/analytics";
 import { createShopifyCheckout, storefrontApiRequest } from "@/lib/shopify";
+import { logEvent } from "@/lib/diagnostics";
 
 export const SHOPIFY_BASE =
   "https://poised-growth-hub-rfqhl.myshopify.com";
@@ -91,12 +92,20 @@ async function resolveVariantIdByHandle(handle: string): Promise<string | null> 
   try {
     const data = await storefrontApiRequest(PRODUCT_BY_HANDLE_QUERY, { handle });
     const product = data?.data?.productByHandle;
-    if (!product) return null;
+    if (!product) {
+      logEvent("shopify", "shopifyLinks.resolveVariantIdByHandle", "product not found", { handle });
+      return null;
+    }
     const edges = product.variants?.edges ?? [];
     const available = edges.find((e: { node: { availableForSale: boolean } }) => e.node.availableForSale);
-    return (available?.node?.id ?? edges[0]?.node?.id) ?? null;
+    const variantId = (available?.node?.id ?? edges[0]?.node?.id) ?? null;
+    logEvent("shopify", "shopifyLinks.resolveVariantIdByHandle", "resolved", {
+      handle, variantId, variantsCount: edges.length,
+    });
+    return variantId;
   } catch (err) {
     console.error("[shopifyLinks] resolveVariantIdByHandle failed:", handle, err);
+    logEvent("error", "shopifyLinks.resolveVariantIdByHandle", "request failed", { handle, error: err });
     return null;
   }
 }
