@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { normalizePath, REDIRECT_MAP, SHOPIFY_BOUNCE_BACK, SHOPIFY_DOMAIN } from "@/lib/redirects";
 import { trackThankYouView } from "@/lib/analytics";
+import { logEvent } from "@/lib/diagnostics";
 
 /**
  * Normalizes the current URL (lowercase, trailing slash, legacy redirect map)
@@ -23,15 +24,16 @@ export function RedirectGate() {
     const noTrail =
       location.pathname.toLowerCase().replace(/\/+$/, "") || "/";
     if (SHOPIFY_BOUNCE_BACK.has(noTrail)) {
-      window.location.replace(
-        `${SHOPIFY_DOMAIN}${location.pathname}${location.search}${location.hash}`,
-      );
+      const target = `${SHOPIFY_DOMAIN}${location.pathname}${location.search}${location.hash}`;
+      logEvent("redirect", "RedirectGate", "shopify bounce-back", { from: location.pathname, target });
+      window.location.replace(target);
       return;
     }
 
     // 1. Try the pathname through the redirect map / prefix rules.
     const { changed, path } = normalizePath(location.pathname);
     if (changed) {
+      logEvent("redirect", "RedirectGate", "normalizePath", { from: location.pathname, to: path });
       navigate(path + location.search + location.hash, { replace: true });
       return;
     }

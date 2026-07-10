@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ExternalLink, Loader2 } from "lucide-react";
 import { openShopifyBuyByHandle, type ShopPlacement } from "@/lib/shopifyLinks";
+import { logEvent } from "@/lib/diagnostics";
 import { cn } from "@/lib/utils";
 
 interface BuyProductButtonProps {
@@ -35,8 +36,11 @@ export function BuyProductButton({
   const handleClick = async () => {
     if (loading) return;
     setLoading(true);
+    logEvent("shopify", "BuyProductButton", "click", { handle, placement, label });
     try {
       await openShopifyBuyByHandle(handle, placement);
+    } catch (err) {
+      logEvent("error", "BuyProductButton", "openShopifyBuyByHandle threw", { handle, placement, error: err });
     } finally {
       setLoading(false);
     }
