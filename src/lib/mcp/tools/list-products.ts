@@ -44,7 +44,8 @@ export default defineTool({
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: true },
   handler: async ({ limit }) => {
     const token =
-      process.env.SHOPIFY_STOREFRONT_TOKEN ?? "a68886fc37f05f0f157a3c8b2057d4dc";
+      (globalThis as any).process?.env?.SHOPIFY_STOREFRONT_TOKEN ??
+      "a68886fc37f05f0f157a3c8b2057d4dc";
     const res = await fetch(SHOPIFY_STOREFRONT_URL, {
       method: "POST",
       headers: {
