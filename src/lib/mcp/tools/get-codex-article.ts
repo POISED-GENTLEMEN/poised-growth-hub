@@ -1,6 +1,6 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
-import { codexArticles } from "@/lib/codexArticles";
+import { codexArticles } from "../codexArticles";
 
 export default defineTool({
   name: "get_codex_article",
