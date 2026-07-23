@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "sdk_version": "0.24.0",
+  "path": "/functions/v1/mcp",
+  "auth": {
+    "type": "none"
+  },
+  "mcp": {
+    "server": {
+      "name": "poised-gentlemen-mcp",
+      "version": "0.1.0",
+      "title": "Poised Gentlemen"
+    },
+    "tools": [
+      {
+        "name": "site_info",
+        "title": "Poised Gentlemen site info",
+        "description": "Return a summary of Poised Gentlemen: mission, Four Pillars framework (Integrity, Strength, Emotional Intelligence, Discipline), audience, and canonical site sections with URLs.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {}
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_products",
+        "title": "List Poised Gentlemen products",
+        "description": "List products available in the Poised Gentlemen Shopify catalog (Essence fragrances, Young-G apparel, bundles). Returns title, handle, price, and description.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "limit": {
+              "description": "Number of products to return (default 20, max 50).",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_codex_articles",
+        "title": "List Codex articles",
+        "description": "List all Poised Gentlemen Codex articles (authority hub on leadership, character, and modern masculinity). Returns slug, title, pillar, and description for each.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {}
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_codex_article",
+        "title": "Get a Codex article",
+        "description": "Fetch the full contents of a Poised Gentlemen Codex article by slug — intro, pillar, and FAQ Q&A pairs.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "slug": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Article slug, e.g. 'modern-masculinity'."
+            }
+          },
+          "required": [
+            "slug"
+          ]
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}

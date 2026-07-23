@@ -44,7 +44,7 @@ const ParentPlaybookSection = () => {
 
     const parsed = schema.safeParse({ first_name: firstName, email });
     if (!parsed.success) {
-      setError(parsed.error.errors[0]?.message ?? "Please check your entries.");
+      setError(parsed.error.issues[0]?.message ?? "Please check your entries.");
       return;
     }
 
